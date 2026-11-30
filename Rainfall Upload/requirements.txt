@@ -1,0 +1,9 @@
+streamlit
+xarray
+netcdf4
+pandas
+openpyxl
+numpy
+requests
+pydeck
+streamlit-searchbox
