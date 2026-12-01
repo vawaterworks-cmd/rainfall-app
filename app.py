@@ -36,34 +36,8 @@ ABOUT = [
 ]
 # -------------------------------------------------------------------------------
 
-STYLE = """
-<style>
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap');
-html, body, .stApp, label, input, button, [data-testid="stMarkdownContainer"] {font-family:'IBM Plex Sans', sans-serif;}
-.block-container {max-width:1080px; padding-top:1.2rem;}
-footer {visibility:hidden;}
-.stApp .hero {position:relative; overflow:hidden; background-color:#0B3C49; color:#EAF4F6; border-radius:6px;
-  padding:2.4rem 2rem 1.8rem; margin-bottom:1.2rem; background-size:44px 44px;
-  background-image:linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px),
-                   linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px);}
-.stApp .hero:after {content:""; position:absolute; left:880px; top:44px; width:44px; height:44px; background:rgba(232,163,61,.92);}
-.stApp .hero-title {font-family:'IBM Plex Serif', serif; font-size:2.4rem; font-weight:600; line-height:1.15; margin:0 0 .7rem;}
-.stApp .hero p {color:#CFE3E8; max-width:62ch; margin:.2rem 0; font-size:1.02rem; line-height:1.55;}
-.stApp .hero p.by {font-size:.88rem; color:#9CC3CC; margin-top:1.1rem;}
-.stApp h3 {font-family:'IBM Plex Serif', serif; border-left:4px solid #2A7F9E; padding-left:.7rem; margin-top:1.6rem;}
-[data-testid="stExpander"] {border:1px solid #BFD3D8; border-radius:4px; background:#fff;}
-[data-testid="stDownloadButton"] button {background:#0B3C49; border:0; border-radius:4px; padding:.65rem 1.6rem;}
-[data-testid="stDownloadButton"] button p {color:#fff; font-weight:600; font-size:1rem;}
-[data-testid="stDownloadButton"] button:hover {background:#2A7F9E;}
-</style>
-"""
-st.markdown(STYLE, unsafe_allow_html=True)
-st.markdown(
-    f"""<div class="hero"><div class="hero-title">Tamil Nadu gridded rainfall</div>
-<p>Daily, annual and seasonal rainfall for any place in Tamil Nadu, taken from IMD's 0.25° grid (about 27 km) for 1925–2025, as ready-to-use Excel files.</p>
-<p class="by">Created by {CREDIT}. © {YEAR} {AUTHOR}. Data: IMD gridded rainfall.</p></div>""",
-    unsafe_allow_html=True,
-)
+st.title("🌧️ Tamil Nadu gridded rainfall")
+st.caption(f"Created by **{CREDIT}** · © {YEAR} {AUTHOR} · Data: IMD gridded rainfall")
 with st.expander("About this app and data"):
     st.write(PURPOSE)
     st.write(DATA_SOURCE)
@@ -151,24 +125,24 @@ for k, g in labels.items():
         "polygon": [[g["lon"] - h, g["lat"] - h], [g["lon"] + h, g["lat"] - h],
                     [g["lon"] + h, g["lat"] + h], [g["lon"] - h, g["lat"] + h]],
         "name": k,
-        "color": [42, 127, 158, 160] if k in picked else [150, 160, 165, 60],
+        "color": [30, 120, 220, 140] if k in picked else [150, 150, 150, 70],
     })
 st.pydeck_chart(pdk.Deck(
     layers=[
         pdk.Layer("PolygonLayer", polys, get_polygon="polygon", get_fill_color="color",
                   get_line_color=[40, 40, 40], line_width_min_pixels=1, pickable=True),
         pdk.Layer("ScatterplotLayer", [{"p": [lon, lat]}], get_position="p",
-                  get_radius=600, get_fill_color=[232, 163, 61], radius_min_pixels=6),
+                  get_radius=600, get_fill_color=[220, 40, 40], radius_min_pixels=6),
     ],
     initial_view_state=pdk.ViewState(latitude=lat, longitude=lon, zoom=8),
     tooltip={"text": "{name}"},
 ))
-st.caption("Amber dot = the place. Blue squares = selected grid cells (0.25° × 0.25°).")
+st.caption("Red dot = the place. Blue squares = selected grid cells (0.25° × 0.25°).")
 
 # ---------------------------------------------------------------- 3. Download
 st.subheader("3. Download")
-c0, r1, r2 = st.columns([2, 1, 1])
-data_type = c0.selectbox("Data type", ["Daily", "Annual", "Seasonal", "Monthly (coming soon)"])
+data_type = st.selectbox("Data type", ["Daily", "Annual", "Seasonal", "Monthly (coming soon)"])
+r1, r2 = st.columns(2)
 start_y = r1.number_input("From year", y_min, y_max, y_min)
 end_y = r2.number_input("To year", y_min, y_max, y_max)
 
