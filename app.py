@@ -11,7 +11,30 @@ import rainfall_core as rc
 from streamlit_searchbox import st_searchbox
 
 st.set_page_config(page_title="TN Rainfall Downloader", page_icon="🌧️", layout="wide")
+# ---- Credit / about text: edit the values below ----------------------------------
+AUTHOR = "Er. R.P. Vijay Aravinth"
+ROLE = "Freelance Hydrologist"
+CREDIT = f"{AUTHOR}, {ROLE}"
+YEAR = 2026
+DATA_SOURCE = ("India Meteorological Department (IMD) 0.25° × 0.25° gridded daily rainfall, "
+               "1925–2025, processed for Tamil Nadu.")
+DATA_NOTE = ("Rainfall values of the early decades may be less reliable than recent years, "
+             "because fewer rain gauge stations were available then.")
+ABOUT = [
+    "Tamil Nadu gridded rainfall",
+    f"Tool created by {CREDIT}. © {YEAR} {AUTHOR}. All rights reserved (tool and its layout).",
+    f"Data source: {DATA_SOURCE}",
+    f"Note: {DATA_NOTE}",
+    "Grid coordinate [X,Y] = [longitude, latitude] of the 0.25° grid centre.",
+]
+# -------------------------------------------------------------------------------
+
 st.title("🌧️ Tamil Nadu gridded rainfall")
+st.caption(f"Created by **{CREDIT}** · © {YEAR} {AUTHOR} · Data: IMD gridded rainfall")
+with st.expander("About this data"):
+    st.write(DATA_SOURCE)
+    st.write(DATA_NOTE)
+    st.write("The rainfall data belongs to IMD; please acknowledge IMD when you use it.")
 
 
 @st.cache_resource
@@ -130,7 +153,7 @@ else:
             st.caption(f"Grid {k.split('–')[0].strip()} has {miss:,} days without data "
                        f"out of {total_days:,}. Annual and seasonal totals are left blank for years with missing days.")
     sel = [(labels[k]["lat"], labels[k]["lon"]) for k in picked]
-    xlsx = rc.build_excel(ds, sel, int(start_y), int(end_y), data_type)
+    xlsx = rc.build_excel(ds, sel, int(start_y), int(end_y), data_type, about=ABOUT)
     fname = f"{data_type.lower()}_rainfall_{(place or 'point').replace(' ', '_')}_{int(start_y)}-{int(end_y)}.xlsx"
     st.download_button("⬇️ Download Excel", xlsx, file_name=fname,
                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
