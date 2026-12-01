@@ -1,0 +1,9 @@
+OML
+[theme]
+base = "light"
+primaryColor = "#2A7F9E"
+backgroundColor = "#F3F7F8"
+secondaryBackgroundColor = "#E3EDEF"
+textColor = "#12313A"
+font = "sans serif"
+ 
