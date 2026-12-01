@@ -16,14 +16,21 @@ AUTHOR = "Er. R.P. Vijay Aravinth"
 ROLE = "Freelance Hydrologist"
 CREDIT = f"{AUTHOR}, {ROLE}"
 YEAR = 2026
+PURPOSE = ("This app makes rainfall data acquisition easier for hydrological studies "
+           "of smaller catchments.")
 DATA_SOURCE = ("India Meteorological Department (IMD) 0.25° × 0.25° gridded daily rainfall, "
                "1925–2025, processed for Tamil Nadu.")
+SEASON_NOTE = ("Seasons: South West Monsoon = June to September; North East Monsoon = October to December; "
+               "Annual = January to December. Annual and seasonal totals are shown only for years "
+               "with data on every day of the period.")
 DATA_NOTE = ("Rainfall values of the early decades may be less reliable than recent years, "
              "because fewer rain gauge stations were available then.")
 ABOUT = [
     "Tamil Nadu gridded rainfall",
+    PURPOSE,
     f"Tool created by {CREDIT}. © {YEAR} {AUTHOR}. All rights reserved (tool and its layout).",
     f"Data source: {DATA_SOURCE}",
+    SEASON_NOTE,
     f"Note: {DATA_NOTE}",
     "Grid coordinate [X,Y] = [longitude, latitude] of the 0.25° grid centre.",
 ]
@@ -31,8 +38,10 @@ ABOUT = [
 
 st.title("🌧️ Tamil Nadu gridded rainfall")
 st.caption(f"Created by **{CREDIT}** · © {YEAR} {AUTHOR} · Data: IMD gridded rainfall")
-with st.expander("About this data"):
+with st.expander("About this app and data"):
+    st.write(PURPOSE)
     st.write(DATA_SOURCE)
+    st.write(SEASON_NOTE)
     st.write(DATA_NOTE)
     st.write("The rainfall data belongs to IMD; please acknowledge IMD when you use it.")
 
@@ -50,7 +59,7 @@ def get_valid(_ds):
 try:
     ds = get_ds()
 except FileNotFoundError:
-    st.error("Rainfall data not found. Run `python prepare_data.py --start 1991 --end <last year>` first.")
+    st.error("Rainfall data not found. Run `python prepare_data.py --start 1925 --end 2025` first.")
     st.stop()
 
 years = pd.DatetimeIndex(ds["time"].values).year

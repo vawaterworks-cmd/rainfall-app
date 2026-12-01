@@ -147,7 +147,7 @@ def seasonal_table(ds, grid_lat, grid_lon, start_year=None, end_year=None) -> pd
 
 def build_excel(ds: xr.Dataset, grids: list[tuple[float, float]],
                 start_year: int | None = None, end_year: int | None = None,
-                data_type: str = "Daily") -> bytes:
+                data_type: str = "Daily", about: list[str] | None = None) -> bytes:
     """One workbook, one sheet per grid, in the prescribed format:
 
         Row 1: Grid Coordinate [X,Y] | [lon, lat]
@@ -173,6 +173,12 @@ def build_excel(ds: xr.Dataset, grids: list[tuple[float, float]],
             ws["A1"] = "Grid Coordinate [X,Y]"
             ws["B1"] = f"[{glon:.2f}, {glat:.2f}]"
             _style(ws, width)
+        if about:  # extra last sheet with credit / source notes; the data sheets stay untouched
+            from openpyxl.styles import Font
+            ws = xw.book.create_sheet("About")
+            for i, line in enumerate(about, start=1):
+                ws.cell(row=i, column=1, value=line).font = Font(name="Arial", bold=(i == 1))
+            ws.column_dimensions["A"].width = 110
     return buf.getvalue()
 
 
