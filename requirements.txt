@@ -7,3 +7,7 @@ numpy
 requests
 pydeck
 streamlit-searchbox
+geopandas
+shapely>=2.0
+pyproj
+pyogrio

@@ -6,27 +6,49 @@ from __future__ import annotations
 
 import calendar
 import io
+import os
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import xarray as xr
 
-DATA_FILE = Path(__file__).parent / "data" / "tn_rain.nc"
+DATA_FILE = Path(__file__).parent / "data" / "india_rain.nc"
+# If the data file is not next to the app (e.g. on a hosted app), it is downloaded once from this
+# address. On Streamlit Cloud set it as a secret:  RAIN_DATA_URL = "https://..."
+DATA_URL = os.environ.get("RAIN_DATA_URL", "")
 GRID_STEP = 0.25  # IMD gridded rainfall resolution (degrees)
 
 # Seasons used for the seasonal table: (first month, last month), inclusive.
-# Change here if your definition differs.
+# Delete or edit lines here if your definition differs.
 SEASONS = {
+    "Winter Rainfall (mm)": (1, 2),                # January - February
+    "Pre-Monsoon Rainfall (mm)": (3, 5),           # March - May
     "South West Monsoon Rainfall (mm)": (6, 9),    # June - September
     "North East Monsoon Rainfall (mm)": (10, 12),  # October - December
 }
 
 
+def _download(url: str, path: Path) -> None:
+    import requests
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".part")
+    with requests.get(url, stream=True, timeout=60) as r:
+        r.raise_for_status()
+        with open(tmp, "wb") as f:
+            for chunk in r.iter_content(chunk_size=1 << 20):
+                f.write(chunk)
+    tmp.replace(path)
+
+
 def load_dataset(path: Path = DATA_FILE) -> xr.Dataset:
-    """Open the preprocessed Tamil Nadu rainfall file (dims: time, lat, lon; var: rain)."""
-    ds = xr.open_dataset(path)
-    return ds
+    """Open the preprocessed India rainfall file (dims: time, lat, lon; var: rain)."""
+    if not path.exists():
+        if not DATA_URL:
+            raise FileNotFoundError(path)
+        _download(DATA_URL, path)
+    return xr.open_dataset(path)
 
 
 def nearest_grid(ds: xr.Dataset, lat: float, lon: float) -> tuple[float, float]:
@@ -38,8 +60,11 @@ def nearest_grid(ds: xr.Dataset, lat: float, lon: float) -> tuple[float, float]:
 def grid_valid_days(ds: xr.Dataset):
     """Number of days with a real (non-missing) value for every grid -> array (lat, lon).
 
-    Grids over the sea or outside the IMD land mask have 0.
+    Grids over the sea or outside the IMD land mask have 0. The all-India file stores this
+    ("valid_days"), so nothing has to be scanned; older files fall back to counting.
     """
+    if "valid_days" in ds:
+        return ds["valid_days"].load()
     return ds["rain"].notnull().sum("time").compute()
 
 
@@ -51,11 +76,12 @@ def candidate_grids(ds: xr.Dataset, lat: float, lon: float, radius: int = 1, val
     grid_valid_days(); without it valid_days is None.
     """
     glat, glon = nearest_grid(ds, lat, lon)
+    lats, lons = ds["lat"].values.round(4), ds["lon"].values.round(4)
     out = []
     for i in range(-radius, radius + 1):
         for j in range(-radius, radius + 1):
             la, lo = round(glat + i * GRID_STEP, 4), round(glon + j * GRID_STEP, 4)
-            if la in ds["lat"].values.round(4) and lo in ds["lon"].values.round(4):
+            if la in lats and lo in lons:
                 out.append(
                     {
                         "lat": la,
@@ -152,7 +178,7 @@ def build_excel(ds: xr.Dataset, grids: list[tuple[float, float]],
 
         Row 1: Grid Coordinate [X,Y] | [lon, lat]
         Row 2: column headings (Daily: Sl No/Year | 1991 | 1992 ...;
-               Annual: Year | Rainfall (mm); Seasonal: Year | SW | NE)
+               Annual: Year | Rainfall (mm); Seasonal: Year | one column per season)
         Row 3+: the values
     """
     buf = io.BytesIO()
