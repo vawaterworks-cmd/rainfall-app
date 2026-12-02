@@ -70,7 +70,7 @@ st.markdown(STYLE, unsafe_allow_html=True)
 st.markdown(
     f"""<div class="hero"><div class="hero-title">India gridded rainfall</div>
 <p>Daily, annual and seasonal rainfall for any place or river basin in India, taken from IMD's 0.25° grid (about 27 km) for 1925–2025, as ready-to-use Excel files.</p>
-<p class="by">Created by {CREDIT}. © {YEAR} {AUTHOR}. Data: IMD gridded rainfall.</p></div>""",
+<p class="by">Created by {CREDIT}.<br>© {YEAR} {AUTHOR}.<br>Data: IMD gridded rainfall.</p></div>""",
     unsafe_allow_html=True,
 )
 with st.expander("About this app and data"):
